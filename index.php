@@ -16,13 +16,14 @@ session_set_cookie_params(['secure'=>true,'httponly'=>true,'samesite'=>'Lax']);
 session_start();
 if(isset($_POST['logout'])){session_destroy();header('Location: ./');exit;}
 if(isset($_POST['pass']) && is_string($_POST['pass'])){
- $key=hash_pbkdf2('sha256',$_POST['pass'],'e0df62bf485bb089f82c8ae2deb97b0c',600000,32,true);
- if(hash_equals('e8b1a97cfce7820077e4478dbf9f7aa09c3294af2ff91ef922b2efc143328ba0',hash('sha256',$key))){
- session_regenerate_id(true);$_SESSION=['key'=>$key,'time'=>time()];header('Location: ./');exit;
+ $key=hash_pbkdf2('sha256',$_POST['pass'],'1a145287fbbc7c34763ce6b2769279a1',600000,32,true);
+ $key=openssl_decrypt(hex2bin('c9eab3cfa9eb6f381a3bec0d8419ff99839b708d8fb6e9fae78bcb7ad4100371'),'aes-256-gcm',$key,OPENSSL_RAW_DATA,hex2bin('69e77682daef0a55ad376c49'),hex2bin('e1fa3227fecb50a5e9e97286a377e138'));
+ if($key!==false && hash_equals('e8b1a97cfce7820077e4478dbf9f7aa09c3294af2ff91ef922b2efc143328ba0',hash('sha256',$key))){
+ session_regenerate_id(true);$_SESSION=['generation'=>2,'key'=>$key,'time'=>time()];header('Location: ./');exit;
  }
  usleep(450000);
 }
-if(isset($_SESSION['key']) && time()-$_SESSION['time']<28800){
+if(($_SESSION['generation']??0)===2 && isset($_SESSION['key']) && time()-$_SESSION['time']<28800){
  $key=$_SESSION['key']; session_write_close();
  if(isset($_GET['state'])){
   header('Content-Type: application/json');
