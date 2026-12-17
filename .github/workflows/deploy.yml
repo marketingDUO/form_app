@@ -1,0 +1,52 @@
+name: Form Webdemo auf Hetzner
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: form-webdemo
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zugang prüfen
+        env:
+          HOST: ${{ secrets.HETZNER_HOST }}
+          USERNAME: ${{ secrets.HETZNER_USER }}
+          PASS: ${{ secrets.HETZNER_PASSWORD }}
+        run: |
+          for key in HOST USERNAME PASS; do
+            if [ -z "${!key}" ]; then echo "::error::Hetzner $key fehlt"; exit 1; fi
+          done
+      - name: Webspace prüfen und Demo übertragen
+        env:
+          HOST: ${{ secrets.HETZNER_HOST }}
+          USERNAME: ${{ secrets.HETZNER_USER }}
+          SSHPASS: ${{ secrets.HETZNER_PASSWORD }}
+          PORT: ${{ secrets.HETZNER_PORT }}
+        run: |
+          set -eu
+          which sshpass || (sudo apt-get update -qq && sudo apt-get install -y sshpass)
+          transfer() {
+            sshpass -e sftp -oBatchMode=no -oStrictHostKeyChecking=accept-new -oConnectTimeout=20 -P "${PORT:-22}" -b - "$USERNAME@$HOST"
+          }
+          echo 'ls -1' | transfer > "$RUNNER_TEMP/list"
+          if grep -Ei '^index\.(htm|html|php)$' "$RUNNER_TEMP/list" >/dev/null; then
+            echo "Startseite vorhanden"
+            if ! grep -Fxq index.php "$RUNNER_TEMP/list" || grep -Ei '^index\.html?$' "$RUNNER_TEMP/list" >/dev/null; then exit 1; fi
+            echo "get index.php $RUNNER_TEMP/old" | transfer
+            grep -q 'FORM-WEBDEMO-V1' "$RUNNER_TEMP/old" || exit 1
+          fi
+          if [ -f index.php ]; then
+            php -l index.php
+            echo "put index.php form-preview-new.php" | transfer
+            echo "get form-preview-new.php $RUNNER_TEMP/new" | transfer
+            cmp index.php "$RUNNER_TEMP/new"
+            echo "rename form-preview-new.php index.php" | transfer
+            echo "get index.php $RUNNER_TEMP/check" | transfer
+            cmp index.php "$RUNNER_TEMP/check"
+            echo 'Upload verifiziert'
+          fi
