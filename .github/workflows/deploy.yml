@@ -48,6 +48,20 @@ jobs:
           verify4(unlock4($auth['gf.example'],$pw)===$key);
           verify4(count(present4($db,'gf.example',false)['d']['sites'])===0);
           verify4(count(present4($db,'gf.example',false)['d']['abs'])===0);
+          $org=$db['people'][$staff]['company'];
+          $db['people']['foreman']=proto4('Lead',$org,'lead')+['leads'=>['A']];
+          $db['people']['other']=proto4('Other',$org,'ma','B');
+          $db['people']['spare']=proto4('Spare',$org,'ma');
+          $db['abs'][]=['uid'=>$staff,'kind'=>'sick','from'=>date('Y-m-d'),'to'=>date('Y-m-d'),'status'=>'reported'];
+          $lv=present4($db,'foreman',false)['d'];
+          verify4($lv['people'][$staff]['birthMD']==='01-01'&&!isset($lv['people'][$staff]['birthday'])&&!isset($lv['people']['other']));
+          verify4($lv['roster'][0]['away']['kind']==='sick'&&count($lv['roster'])===3);
+          verify4(!preg_match('/"(rate|order|percent|adjust|adjustNote)":/',json_encode($lv)));
+          verify4(count(present4($db,$staff,false)['d']['people'])===1);
+          send4('foreman','assign',['id'=>'spare','site'=>0,'from'=>'08:00','to'=>'10:00']);
+          verify4(present4($db,'spare',false)['d']['roster'][0]['plan'][0]['from']==='08:00');
+          send4($manager,'access',['id'=>'spare','role'=>'lead','team'=>'A','leads'=>['A','B']]);
+          verify4(isset(present4($db,'spare',false)['d']['people']['other']));
           echo "OK: role views, company isolation, profile, absences, QR shift, costs, chat\n";
           PHP
           php "$RUNNER_TEMP/check.php" | grep 'OK: role'
@@ -114,4 +128,4 @@ jobs:
       - name: Versionsnummer der Anmeldeseite prüfen
         run: |
           curl -fsS --max-time 20 https://app.form-gruppe.de/ -o "$RUNNER_TEMP/page"
-          grep -Fq 'Webdemo 0.4<' "$RUNNER_TEMP/page"
+          grep -Fq 'Webdemo 0.5<' "$RUNNER_TEMP/page"
