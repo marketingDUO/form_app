@@ -12,51 +12,65 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - name: Rollenwechsel und Navigation in Chrome (isolierte Buttons aus 0.3)
+      - name: PHP, Rollen, Objekte und Zeiten prüfen
         run: |
-          cat > "$RUNNER_TEMP/buttons.html" <<'HTML'
-          <!doctype html><main></main><script>
-          const pages={"truehome":["go('roles')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","selectDemoView(false)","selectDemoView(true)","go('planning')","go('reports')","go('objects')","go('reports')","go('newSite')","go('planning')","go('qm')","go('tickets')","go('pkr')","go('reports')","go('roles')"],"trueroles":["selectDemoView(false)","selectDemoView(true)"],"truestart":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","enterObject()","go('roles')"],"truelist":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","go('photos')","go('roles')"],"truephotos":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","go('list')","go('roles')"],"truefinish":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","go('home')","go('roles')"],"truedone":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","go('home')","go('roles')"],"trueobjects":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('newSite')","pickSite(0)","go('roles')"],"trueplanning":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","go('journal')","go('roles')"],"truehub":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","service(0)","go('tickets')","go('roles')"],"trueservice":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","go('tickets')","go('roles')"],"truetickets":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","go('roles')"],"truejournal":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","go('roles')"],"truecontact":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","service(7)","go('tickets')","go('roles')"],"trueqm":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","go('journal')","go('photos')","go('roles')"],"truepkr":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","go('reports')","go('roles')"],"truereports":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","go('roles')"],"trueprofile":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","go('planning')","go('qm')","go('tickets')","go('pkr')","go('reports')","go('roles')","go('roles')"],"truenewSite":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","go('roles')"],"trueeditSite":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('detail')","go('roles')"],"truedetail":["go('home')","go('home')","go('reports')","go('pkr')","go('objects')","go('profile')","go('objects')","go('editSite')","go('list')","go('photos')","go('planning')","go('journal')","go('roles')"],"falsehome":["go('roles')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","go('planning')","go('start')","go('list')","go('photos')","service(0)","go('planning')","go('contact')","go('objects')","go('roles')"],"falseroles":["selectDemoView(false)","selectDemoView(true)"],"falsestart":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","enterObject()","go('roles')"],"falselist":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","go('photos')","go('start')","go('roles')"],"falsephotos":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","go('start')","go('list')","service(9)","go('roles')"],"falsefinish":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","go('home')","go('roles')"],"falsedone":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","go('home')","go('roles')"],"falseobjects":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","pickSite(0)","go('roles')"],"falseplanning":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","go('roles')"],"falsehub":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","service(0)","go('tickets')","go('roles')"],"falseservice":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","go('tickets')","go('roles')"],"falsetickets":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","go('service')","go('roles')"],"falsejournal":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","go('service')","go('roles')"],"falsecontact":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","service(7)","go('tickets')","go('roles')"],"falseqm":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","go('journal')","go('photos')","go('roles')"],"falsepkr":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","go('reports')","go('roles')"],"falsereports":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","go('roles')"],"falseprofile":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","service(8)","go('contact')","go('roles')","go('roles')"],"falsenewSite":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","pickSite(0)","go('roles')"],"falseeditSite":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","pickSite(0)","go('roles')"],"falsedetail":["go('home')","go('home')","go('objects')","go('hub')","go('profile')","go('objects')","go('start')","go('list')","go('photos')","go('planning')","go('roles')"]};
-          let category=0,boss=false,page='roles',draft=false;
-          function render(){document.querySelector('main').replaceChildren(...pages[boss+page].map(a=>{let b=document.createElement('button');b.setAttribute('onclick',a);b.textContent='Test';return b}))}
-          function notice(){}
-          function go(k){notice();page=k;draft=false;render();scrollTo(0,0)}
-          function selectDemoView(b){boss=b;go('home')}
-          function service(n){category=n;go('service')}
-          function click(action,expected,manager){
-           let el=Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('onclick')===action);
-           if(!el)throw Error(action);
-           el.click();
-           if(page!==expected||boss!==manager)throw Error(action);
-          }
-          render();
-          click("selectDemoView(false)","home",false);
-          click("go('planning')","planning",false);
-          click("go('home')","home",false);
-          click("go('start')","start",false);
-          click("go('objects')","objects",false);
-          click("go('hub')","hub",false);
-          click("service(0)","service",false);
-          click("go('hub')","hub",false);
-          click("go('tickets')","tickets",false);
-          click("go('roles')","roles",false);
-          click("selectDemoView(true)","home",true);
-          click("go('objects')","objects",true);
-          click("go('newSite')","newSite",true);
-          click("go('home')","home",true);
-          click("go('qm')","qm",true);
-          click("go('pkr')","pkr",true);
-          click("go('reports')","reports",true);
-          for(let manager of [false,true]){
-           for(let p of 'start list photos finish done objects planning hub service tickets journal contact qm pkr reports profile'.split(' ')){
-           boss=manager;go(p);click("go('home')","home",manager);
-           }
-           click("go('roles')","roles",manager)
-          }
-          document.body.dataset.result="ok";
-          </script>
+          php -l index.php
+          cat > "$RUNNER_TEMP/check.php" <<'PHP'
+          <?php
+          $source=file_get_contents('index.php');
+          $lib=substr($source,strpos($source,"date_default_timezone_set("));
+          $lib=substr($lib,0,strpos($lib,'$built='));
+          eval($lib);
+          $key=random_bytes(32);
+          $db=initial4($key,false);$auth=[];
+          function verify4($ok){if(!$ok){throw new Exception('Regression');}}
+          function send4($id,$op,$f=[]){global $db,$auth,$key;change4($db,$id,false,['op'=>$op,'data'=>$f,'site'=>0],$auth,$key);}
+          $staff=array_key_first($db['people']);
+          $manager='leitung';
+          $info=$db['sites'][0]['info'];$info['rate']=25;
+          send4($manager,'site',$info);
+          send4($staff,'profile',['first'=>'Test','last'=>'Demo','birthday'=>'2000-01-01','lang'=>'pl']);
+          send4($staff,'start',['qr'=>$info['token']]);
+          send4($staff,'work',['checks'=>[true,false,false,false]]);
+          send4($staff,'end',['qr'=>$info['token'],'pause'=>0,'reason'=>'Test']);
+          send4($staff,'chat',['msg'=>'Test']);
+          send4($staff,'absence',['kind'=>'sick','from'=>'2026-01-01','to'=>'2026-01-02','called'=>true]);
+          send4($staff,'absence',['kind'=>'leave','from'=>'2026-02-01','to'=>'2026-02-02']);
+          send4($manager,'decide',['id'=>$db['abs'][1]['id'],'approve'=>true]);
+          $view=present4($db,$staff,false)['d'];
+          verify4(!preg_match('/"(rate|order|percent|adjust|adjustNote)":/',json_encode($view)));
+          verify4($view['me']['lang']==='pl'&&$view['abs'][1]['status']==='approved');
+          $gf=present4($db,$manager,false)['d'];
+          verify4($gf['sites'][0]['records'][0]['exit']==='QR');
+          verify4($gf['sites'][0]['info']['order']*$gf['sites'][0]['info']['percent']/100==150);
+          $pw=bin2hex(random_bytes(12));
+          send4('master','account',['role'=>'gf','company'=>'Test 2','id'=>'gf.example','first'=>'Test','last'=>'Demo','team'=>'A','hours'=>8,'password'=>$pw]);
+          verify4(unlock4($auth['gf.example'],$pw)===$key);
+          verify4(count(present4($db,'gf.example',false)['d']['sites'])===0);
+          verify4(count(present4($db,'gf.example',false)['d']['abs'])===0);
+          echo "OK: role views, company isolation, profile, absences, QR shift, costs, chat\n";
+          PHP
+          php "$RUNNER_TEMP/check.php" | grep 'OK: role'
+      - name: QR-Aushang in Chrome erzeugen und einlesen
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import re,base64,gzip,pathlib
+          src=pathlib.Path('index.php').read_text()
+          libs=re.findall(r"'([A-Za-z0-9+/=]{5000,})'",src)
+          for name,lib in zip(['qr','reader'],libs[:2]):
+              pathlib.Path(name+'.js').write_bytes(gzip.decompress(base64.b64decode(lib)))
+          PY
+          cat > qr.html <<'HTML'
+          <!DOCTYPE html><body><script src="qr.js"></script><script src="reader.js"></script><script>
+          const text='https://app.form-gruppe.de/?qr='+'f'.repeat(24)
+          let q=qrcode(0,'M');q.addData(text);q.make()
+          const image=new Image()
+          image.onload=()=>{let canvas=document.createElement('canvas');canvas.width=canvas.height=600;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,600,600);if(jsQR(ctx.getImageData(0,0,600,600).data,600,600)?.data===text)document.body.dataset.result="ok"}
+          image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q.createSvgTag(6,24))
+          </script></body>
           HTML
-          google-chrome --headless --disable-gpu --user-data-dir="$RUNNER_TEMP/chrome" --dump-dom "file://$RUNNER_TEMP/buttons.html" > "$RUNNER_TEMP/result"
+          google-chrome --headless --disable-gpu --virtual-time-budget=3000 --user-data-dir="$RUNNER_TEMP/chrome" --dump-dom "file://$PWD/qr.html" > "$RUNNER_TEMP/result"
           grep -q '<body data-result="ok">' "$RUNNER_TEMP/result"
       - name: Zugang prüfen
         env:
@@ -100,4 +114,4 @@ jobs:
       - name: Versionsnummer der Anmeldeseite prüfen
         run: |
           curl -fsS --max-time 20 https://app.form-gruppe.de/ -o "$RUNNER_TEMP/page"
-          grep -Fq 'Webdemo 0.3<' "$RUNNER_TEMP/page"
+          grep -Fq 'Webdemo 0.4<' "$RUNNER_TEMP/page"
