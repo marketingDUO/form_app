@@ -58,7 +58,7 @@ jobs:
           import re,base64,gzip,pathlib
           src=pathlib.Path('index.php').read_text()
           libs=re.findall(r"'([A-Za-z0-9+/=]{5000,})'",src)
-          for name,lib in zip(['qr','reader'],libs[:2]):
+          for name,lib in zip(['qr','reader'],[v for v in libs if v.startswith('H4sI')]):
               pathlib.Path(name+'.js').write_bytes(gzip.decompress(base64.b64decode(lib)))
           PY
           cat > qr.html <<'HTML'
