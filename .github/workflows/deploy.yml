@@ -75,6 +75,11 @@ jobs:
           verify4(!isset($bv['sites'][0]['orders'])&&!isset($bv['people']['other']['wage']));
           $gv=present4($db,$manager,false)['d'];
           verify4($gv['sites'][0]['orders'][0]['status']===2&&$gv['people']['other']['wage']==25);
+          $demoTest=initial4($key,true);
+          $demoTest['people']['demo.a2']=proto4('Kim',$org,'ma');
+          retire7($demoTest);
+          verify4(!isset($demoTest['people']['demo.ma'])&&isset($demoTest['people']['demo.a2']));
+          verify4(count(present4($demoTest,'demo.a2',true)['d']['sites'])===1);
           echo "OK: role views, company isolation, profile, absences, QR shift, costs, chat\n";
           PHP
           php "$RUNNER_TEMP/check.php" | grep 'OK: role'
