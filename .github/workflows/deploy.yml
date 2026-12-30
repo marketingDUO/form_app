@@ -146,5 +146,6 @@ jobs:
       - name: Versionsnummer der Anmeldeseite prüfen
         run: |
           curl -fsS --max-time 20 https://app.form-gruppe.de/ -o "$RUNNER_TEMP/page"
-          grep -Fq 'Webdemo 0.7<' "$RUNNER_TEMP/page"
+          grep -Fq 'Webdemo 0.8<' "$RUNNER_TEMP/page"
           grep -Fq 'Leitstand Formgruppe' "$RUNNER_TEMP/page"
+          grep -Fq 'Eine Gruppe. Eine Plattform.' "$RUNNER_TEMP/page"
