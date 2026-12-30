@@ -28,11 +28,18 @@ jobs:
           $staff=array_key_first($db['people']);
           $manager='leitung';
           $info=$db['sites'][0]['info'];$info['rate']=25;
+          $info['fence']=['lat'=>52.52,'lon'=>13.405,'radius'=>100];
           send4($manager,'site',$info);
+          $ts=(int)round(microtime(true)*1000);
+          $near=['lat'=>52.5203,'lon'=>13.405,'acc'=>13,'stamp'=>$ts];
+          $far=array_replace($near,['lat'=>52.70]);
+          verify4(point9($info['fence'],array_replace($near,['acc'=>100]),$ts)['state']==='uncertain');
+          verify4(point9($info['fence'],['state'=>'denied'],$ts)['state']==='denied');
+          verify4(point9($info['fence'],$near,$ts+150000)['state']==='unknown');
           send4($staff,'profile',['first'=>'Test','last'=>'Demo','birthday'=>'2000-01-01','lang'=>'pl']);
-          send4($staff,'start',['qr'=>$info['token']]);
+          send4($staff,'start',['point'=>$near,'qr'=>$info['token']]);
           send4($staff,'work',['checks'=>[true,false,false,false]]);
-          send4($staff,'end',['qr'=>$info['token'],'pause'=>0,'reason'=>'Test']);
+          send4($staff,'end',['point'=>$far,'qr'=>$info['token'],'pause'=>0,'reason'=>'Test']);
           send4($staff,'chat',['msg'=>'Test']);
           send4($staff,'absence',['kind'=>'sick','from'=>'2026-01-01','to'=>'2026-01-02','called'=>true]);
           send4($staff,'absence',['kind'=>'leave','from'=>'2026-02-01','to'=>'2026-02-02']);
@@ -80,6 +87,14 @@ jobs:
           retire7($demoTest);
           verify4(!isset($demoTest['people']['demo.ma'])&&isset($demoTest['people']['demo.a2']));
           verify4(count(present4($demoTest,'demo.a2',true)['d']['sites'])===1);
+          $j9=$gf['sites'][0]['records'][0];
+          verify4($gf['points9'][$j9['startFix']]['state']==='in');
+          verify4($gf['points9'][$j9['endFix']]['state']==='out');
+          verify4(!$view['points9']&&!$lv['points9']&&!present4($db,'gf.example',false)['d']['points9']);
+          $db['points9'][$j9['endFix']]['at']=1;
+          verify4(expire9($db)&&count($db['points9'])===1);
+          $did=mark9($demoTest,true,'demo.a2',0,$info,['point'=>$near],$ts);
+          verify4(!isset($demoTest['points9'])&&isset($_SESSION['points9'][$did]));
           echo "OK: role views, company isolation, profile, absences, QR shift, costs, chat\n";
           PHP
           php "$RUNNER_TEMP/check.php" | grep 'OK: role'
@@ -146,6 +161,6 @@ jobs:
       - name: Versionsnummer der Anmeldeseite prüfen
         run: |
           curl -fsS --max-time 20 https://app.form-gruppe.de/ -o "$RUNNER_TEMP/page"
-          grep -Fq 'Webdemo 0.8<' "$RUNNER_TEMP/page"
+          grep -Fq 'Webdemo 0.9<' "$RUNNER_TEMP/page"
           grep -Fq 'Leitstand Formgruppe' "$RUNNER_TEMP/page"
           grep -Fq 'Eine Gruppe. Eine Plattform.' "$RUNNER_TEMP/page"
