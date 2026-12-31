@@ -80,11 +80,15 @@ jobs:
           $ord=$db['sites'][0]['orders'][0];
           send4($manager,'orderStatus',['id'=>$ord['id'],'status'=>2]);
           $bv=present4($db,'other',false)['d'];
+          send4($manager,'goods12',['date'=>date('Y-m-d'),'value'=>'12.31']);
+          verify4(!isset(present4($db,'foreman',false)['d']['sites'][0]['goods12']));
           $av=present4($db,$staff,false)['d'];
           verify4(count($bv['sites'][0]['chat'])===1&&$bv['sites'][0]['chat'][0]['msg']==='B only');
           verify4(!isset($av['sites'][0]['rooms']['B'])&&!str_contains(json_encode($av),'B only'));
           verify4(!isset($bv['sites'][0]['orders'])&&!isset($bv['people']['other']['wage']));
           $gv=present4($db,$manager,false)['d'];
+          verify4(!isset($av['sites'][0]['goods12'])&&$gv['sites'][0]['goods12'][date('Y-m-d')]===1231);
+          verify4($gv['sites'][0]['orders'][0]['completed12']>0);
           verify4($gv['sites'][0]['orders'][0]['status']===2&&$gv['people']['other']['wage']==25);
           $demoTest=initial4($key,true);
           $demoTest['people']['demo.a2']=proto4('Kim',$org,'ma');
@@ -175,6 +179,6 @@ jobs:
       - name: Versionsnummer der Anmeldeseite prüfen
         run: |
           curl -fsS --max-time 20 https://app.form-gruppe.de/ -o "$RUNNER_TEMP/page"
-          grep -Fq 'Webdemo 0.11<' "$RUNNER_TEMP/page"
+          grep -Fq 'Webdemo 0.12<' "$RUNNER_TEMP/page"
           grep -Fq 'Leitstand Formgruppe' "$RUNNER_TEMP/page"
           grep -Fq 'Eine Gruppe. Eine Plattform.' "$RUNNER_TEMP/page"
