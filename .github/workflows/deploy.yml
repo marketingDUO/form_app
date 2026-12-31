@@ -37,6 +37,10 @@ jobs:
           verify4(point9($info['fence'],['state'=>'denied'],$ts)['state']==='denied');
           verify4(point9($info['fence'],$near,$ts+150000)['state']==='unknown');
           send4($staff,'profile',['first'=>'Test','last'=>'Demo','birthday'=>'2000-01-01','lang'=>'pl']);
+          $copy11=$db;
+          send4($staff,'start',['point'=>$far,'qr'=>$info['token']]);
+          verify4(present4($db,$staff,false)['d']['sites'][0]['job']['startReceipt']['state']==='out');
+          $db=$copy11;
           send4($staff,'start',['point'=>$near,'qr'=>$info['token']]);
           send4($staff,'work',['checks'=>[true,false,false,false]]);
           send4($staff,'end',['point'=>$far,'qr'=>$info['token'],'pause'=>0,'reason'=>'Test']);
@@ -102,6 +106,9 @@ jobs:
           verify4(expire9($old)&&!isset($old['points9'][0]['lat'])&&$old['points9'][0]['state']==='in');
           $did=mark9($demoTest,true,'demo.a2',0,$info,['point'=>$far],$ts);
           verify4(!isset($demoTest['points9'][$did]['lat'])&&isset($_SESSION['points9'][$did]['lat']));
+          $own=$view['sites'][0]['job'];
+          verify4($own['startReceipt']['state']==='in');
+          verify4($own['endReceipt']['state']==='out'&&$own['endReceipt']['dist']>19000&&!isset($own['endReceipt']['lat']));
           echo "OK: role views, company isolation, profile, absences, QR shift, costs, chat\n";
           PHP
           php "$RUNNER_TEMP/check.php" | grep 'OK: role'
@@ -168,6 +175,6 @@ jobs:
       - name: Versionsnummer der Anmeldeseite prüfen
         run: |
           curl -fsS --max-time 20 https://app.form-gruppe.de/ -o "$RUNNER_TEMP/page"
-          grep -Fq 'Webdemo 0.10<' "$RUNNER_TEMP/page"
+          grep -Fq 'Webdemo 0.11<' "$RUNNER_TEMP/page"
           grep -Fq 'Leitstand Formgruppe' "$RUNNER_TEMP/page"
           grep -Fq 'Eine Gruppe. Eine Plattform.' "$RUNNER_TEMP/page"
